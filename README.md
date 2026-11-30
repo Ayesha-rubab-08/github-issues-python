@@ -1,6 +1,18 @@
-# GitHub Issues Fetcher (Python)
+# GitHub Issues Pipeline
 
-A small Python script that fetches issues from the GitHub REST API, handles pagination, cleans the response, and saves the result to a JSON file.
+A Python data pipeline that fetches issues from the GitHub REST API, cleans them, and stores them in PostgreSQL. It is tested with pytest and paired with an n8n AI support agent that has guardrails against prompt injection.
+
+**Tech stack:** Python, PostgreSQL, Docker, psycopg, pytest, n8n, Gemini
+
+## Project structure
+
+| Path | What it is |
+|------|------------|
+| `fetch_issues.py` | Fetches, cleans, and saves issues |
+| `db.py`, `schema.sql` | PostgreSQL upsert and table schema |
+| `test_*.py` | pytest tests (retry, duplicates, transaction) |
+| `week6-ai-agent/` | n8n AI agent with 2 tools, structured JSON output, and guardrails |
+| `week7-testing/` | Repeatable prompt injection test cases for the agent |
 
 ## What it does
 
@@ -63,8 +75,8 @@ The values below are examples only.
     "number": 1234,
     "title": "Example issue title",
     "author": "example-user",
-    "is_pull_request": false,
-    "labels": ["bug"]
+    "is_pull_request": false
+
   }
 ]
 ```
@@ -101,7 +113,7 @@ $env:GITHUB_TOKEN = "your_token_here"
 python fetch_issues.py
 ```
 
-Running the script twice still leaves exactly 30 rows, because each row is an upsert (`INSERT ... ON CONFLICT (id) DO UPDATE`). All rows are written in one transaction, so a failure leaves no partial data. `python test_transaction.py` proves this by breaking one row on purpose.
+Running the script twice still leaves exactly 30 rows, because each row is an upsert (`INSERT ... ON CONFLICT (id) DO UPDATE`). All rows are written in one transaction, so a failure leaves no partial data. `test_transaction.py` proves this by breaking one row on purpose.
 
 The password is read from the `PG_PASSWORD` environment variable and is never stored in the code.
 
